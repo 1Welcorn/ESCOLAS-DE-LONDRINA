@@ -1,10 +1,10 @@
 <!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Escolas de Londrina</title><style>
 body{margin:auto;max-width:940px;background:#f3f7fa;color:#133552;font:16px system-ui;padding:14px}h1{margin:6px 0}small{display:block;color:#4a6276;font-weight:400}nav{position:sticky;top:0;background:#f3f7fa;padding:12px 0;display:flex;flex-wrap:wrap;gap:6px}button,input{font:inherit;border-radius:7px;border:1px solid #bcd0dc;padding:10px}button{cursor:pointer;background:white;color:#075e60}button.active{background:#076960;color:white}input[type=search]{flex:1;min-width:160px}input[type=checkbox]{width:22px;height:22px;accent-color:#076960}table{border-collapse:collapse;width:100%;background:white;font-variant-numeric:tabular-nums}th{background:#133552;color:white}td,th{text-align:right;padding:12px 8px;border-bottom:1px solid #dfe9ef}td:nth-child(2),th:nth-child(2){text-align:left}tr:has(:checked){background:#d1f5e7}label{cursor:pointer;display:block;font-weight:650}em{font-size:13px;color:#935017} @media(max-width:620px){body{padding:5px;font-size:13px}td,th{padding:9px 3px}td:nth-child(4),th:nth-child(4){display:none}}@media print{nav{display:none}body{font-size:11px}tr{break-inside:avoid}}
-</style><small>LONDRINA • DISTRIBUIÇÃO DE AULAS</small><h1>Minhas escolas</h1><style>form{background:white;padding:16px;border-radius:12px;margin:14px 0}#addr,select{width:100%;box-sizing:border-box;margin:8px 0;font:inherit;padding:10px}form button{margin:4px 4px 8px 0}#status{color:#965000}#current{color:#006658}button:disabled{opacity:.55}@media print{form{display:none}}</style>
-<form id=base><label for=addr>Endereço de origem</label><input id=addr required placeholder="Rua, número, cidade e estado" maxlength=240>
-<button class=active id=go>Recalcular trajetos</button><button id=resetBase type=button>Restaurar origem inicial</button>
-<small>Informe rua, número e cidade ou cole latitude e longitude em graus decimais. A busca envia o endereço ao Nominatim (OpenStreetMap) e o cálculo envia as coordenadas ao OSRM. É preciso internet.</small>
-<div id=options hidden><select aria-label="Local encontrado" id=places></select><button type=button id=use>Usar este local</button></div>
+form{background:white;padding:16px;border-radius:12px;margin:14px 0}.cep-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}#cep{width:150px;box-sizing:border-box;font:inherit;padding:10px;letter-spacing:.04em}#status{color:#965000;margin-top:6px}#current{color:#006658}button:disabled{opacity:.55}@media print{form{display:none}}
+</style><small>LONDRINA • DISTRIBUIÇÃO DE AULAS</small><h1>Minhas escolas</h1>
+<form id=base><label for=cep>CEP de origem</label>
+<div class=cep-row><input id=cep type=text inputmode=numeric autocomplete=postal-code required placeholder="00000-000" maxlength=20><button class=active id=go>Recalcular trajetos</button><button id=resetBase type=button>Restaurar origem inicial</button></div>
+<small>Informe apenas o CEP (8 dígitos), com ou sem hífen. A consulta busca o endereço e as coordenadas do CEP e calcula as rotas de carro pelo OSRM. É preciso internet.</small>
 <div id=status role=status></div></form>
 <strong id=current></strong><small>Estimativas de carro em km, da menor para a maior distância de ida.</small><p>Marque as escolas e clique em <b>Selecionadas</b> para comparar. Para guardar a lista, use Imprimir e escolha Salvar como PDF.</p>
 <nav><button class=active id=all>Todas (70)</button><button id=sel>Selecionadas (0)</button><input type=search id=busca placeholder="Buscar escola ou bairro"><button onclick="window.print()">Imprimir</button></nav>
@@ -26,31 +26,38 @@ try{localStorage.setItem(key,JSON.stringify(chosen))}catch{}
 for(let id of ['sel','all'])el(id).onclick=()=>{only=id==='sel';q.value='';draw();window.scrollTo(0,0)}
 q.oninput=draw;boxes.forEach(b=>b.onchange=draw);draw()
 
-const pts=[[-51.168082, -23.299931], [-51.17833, -23.296947], [-51.165404, -23.297046], [-51.173827, -23.281912], [-51.183622, -23.304102], [-51.15636, -23.29654], [-51.158088, -23.302097], [-51.159595, -23.305624], [-51.163898, -23.311859], [-51.160083, -23.311488], [-51.194683, -23.293382], [-51.163549, -23.31326], [-51.180315, -23.317933], [-51.16572, -23.319996], [-51.144221, -23.294075], [-51.156832, -23.276533], [-51.17817, -23.269741], [-51.169104, -23.323159], [-51.149422, -23.30014], [-51.176939, -23.26527], [-51.200174, -23.306379], [-51.201628, -23.30165], [-51.153885, -23.316794], [-51.15332, -23.277329], [-51.202107, -23.289862], [-51.196271, -23.283722], [-51.135687, -23.295287], [-51.206596, -23.304387], [-51.201486, -23.285976], [-51.146278, -23.322708], [-51.14545, -23.321946], [-51.182065, -23.257058], [-51.165564, -23.259392], [-51.138259, -23.318865], [-51.139285, -23.306813], [-51.151582, -23.327743], [-51.155693, -23.329126], [-51.143552, -23.332079], [-51.201766, -23.266008], [-51.124576, -23.283084], [-51.147973, -23.262878], [-51.223042, -23.292624], [-51.123305, -23.315419], [-51.226406, -23.319737], [-51.126451, -23.325892], [-51.132598, -23.336052], [-51.148469, -23.347238], [-51.144632, -23.259553], [-51.142553, -23.251721], [-51.14042, -23.251764], [-51.145233, -23.353737], [-51.108456, -23.305485], [-51.137839, -23.254267], [-51.109797, -23.329091], [-51.148654, -23.365064], [-51.155685, -23.369354], [-51.138793, -23.36749], [-51.134877, -23.378325], [-51.12876, -23.369202], [-51.126193, -23.38285], [-51.136589, -23.388388], [-51.112649, -23.380715], [-51.201448, -23.196792], [-51.22304, -23.410442], [-51.235982, -23.511338], [-51.082567, -23.526452], [-50.9999, -23.461067], [-51.18506, -23.608128], [-51.040348, -23.625257], [-51.089789, -23.688557]], original='Rua Dionísio Kloster Sampaio, 110 - Shangri-lá, Londrina - PR, 86070-060'
-const rows=boxes.map(b=>b.closest('tr')), addr=el('addr'), msg=el('status'), places=el('places'), opts=el('options')
+const pts=[[-51.168082, -23.299931], [-51.17833, -23.296947], [-51.165404, -23.297046], [-51.173827, -23.281912], [-51.183622, -23.304102], [-51.15636, -23.29654], [-51.158088, -23.302097], [-51.159595, -23.305624], [-51.163898, -23.311859], [-51.160083, -23.311488], [-51.194683, -23.293382], [-51.163549, -23.31326], [-51.180315, -23.317933], [-51.16572, -23.319996], [-51.144221, -23.294075], [-51.156832, -23.276533], [-51.17817, -23.269741], [-51.169104, -23.323159], [-51.149422, -23.30014], [-51.176939, -23.26527], [-51.200174, -23.306379], [-51.201628, -23.30165], [-51.153885, -23.316794], [-51.15332, -23.277329], [-51.202107, -23.289862], [-51.196271, -23.283722], [-51.135687, -23.295287], [-51.206596, -23.304387], [-51.201486, -23.285976], [-51.146278, -23.322708], [-51.14545, -23.321946], [-51.182065, -23.257058], [-51.165564, -23.259392], [-51.138259, -23.318865], [-51.139285, -23.306813], [-51.151582, -23.327743], [-51.155693, -23.329126], [-51.143552, -23.332079], [-51.201766, -23.266008], [-51.124576, -23.283084], [-51.147973, -23.262878], [-51.223042, -23.292624], [-51.123305, -23.315419], [-51.226406, -23.319737], [-51.126451, -23.325892], [-51.132598, -23.336052], [-51.148469, -23.347238], [-51.144632, -23.259553], [-51.142553, -23.251721], [-51.14042, -23.251764], [-51.145233, -23.353737], [-51.108456, -23.305485], [-51.137839, -23.254267], [-51.109797, -23.329091], [-51.148654, -23.365064], [-51.155685, -23.369354], [-51.138793, -23.36749], [-51.134877, -23.378325], [-51.12876, -23.369202], [-51.126193, -23.38285], [-51.136589, -23.388388], [-51.112649, -23.380715], [-51.201448, -23.196792], [-51.22304, -23.410442], [-51.235982, -23.511338], [-51.082567, -23.526452], [-50.9999, -23.461067], [-51.18506, -23.608128], [-51.040348, -23.625257], [-51.089789, -23.688557]]
+const original='CEP 86070-060 • Rua Dionísio Kloster Sampaio, 110 - Shangri-lá, Londrina - PR', originalCep='86070060', originalCepFormatted='86070-060'
+const rows=boxes.map(b=>b.closest('tr')), cep=el('cep'), msg=el('status')
 const initial=rows.map(r=>Array.from(r.cells).slice(2).map(c=>Number(c.textContent.replace(',','.'))))
-let choices=[],active,locked=false
-function setBase(title,data,query){
+let active,locked=false
+const onlyDigits=s=>s.replace(/\D/g,'').slice(0,8)
+const formatCep=d=>d.length>5?d.slice(0,5)+'-'+d.slice(5):d
+function setBase(title,data,cepValue){
 if(data.length!==70||!data.every(a=>a.length===4&&a.every(Number.isFinite)))throw Error()
-active=query;addr.value=query;el('current').textContent='Origem dos valores exibidos • '+title
+active=cepValue;cep.value=cepValue;el('current').textContent='Origem dos valores exibidos • '+title
 data.forEach((a,i)=>a.forEach((v,j)=>rows[i].cells[j+2].textContent=j===3?v:v.toFixed(1).replace('.',',')))
 let body=document.querySelector('tbody')
 rows.map((r,i)=>i).sort((i,j)=>data[i][0]-data[j][0]).forEach(i=>body.append(rows[i]))
-opts.hidden=true;msg.textContent='';draw()
-try{localStorage.setItem('origemLDN2',JSON.stringify([title,data,query]))}catch{}
+msg.textContent='';draw()
+try{localStorage.setItem('origemLDN3',JSON.stringify([title,data,cepValue]))}catch{}
 }
-function resetOrigin(){setBase(original,initial,original)}
-try{setBase(...JSON.parse(localStorage.getItem('origemLDN2')))}catch{resetOrigin()}
+function resetOrigin(){setBase(original,initial,originalCepFormatted)}
+try{setBase(...JSON.parse(localStorage.getItem('origemLDN3')))}catch{resetOrigin()}
 el('resetBase').onclick=resetOrigin
-addr.oninput=()=>{opts.hidden=true;msg.textContent=addr.value!==active?'Alteração pendente. A tabela mantém a origem indicada abaixo.':''}
-async function get(url){let res=await fetch(url,{signal:AbortSignal.timeout(30000)});if(!res.ok)throw Error();return res.json()}
+cep.oninput=()=>{
+let d=onlyDigits(cep.value)
+cep.value=formatCep(d)
+msg.textContent=cep.value!==active?'Alteração pendente. A tabela mantém a origem indicada abaixo.':''
+}
+async function get(url,timeout=30000){let res=await fetch(url,{signal:AbortSignal.timeout(timeout)});if(!res.ok)throw Error();return res.json()}
 async function run(fn){
 if(locked)return
 locked=true;for(let x of el('base').elements)x.disabled=true
 try{await fn()}catch{msg.textContent='Não foi possível atualizar. Confira a conexão e tente novamente. A origem da tabela foi mantida.'}
 finally{locked=false;for(let x of el('base').elements)x.disabled=false}
 }
-async function route(pt,title){
+async function route(pt,title,cepValue){
 msg.textContent='Calculando a ida e a volta das 70 escolas…'
 let url='https://router.project-osrm.org/table/v1/driving/'+[pt,...pts].join(';')+'?annotations=distance,duration&'
 let a=await get(url+'sources=0')
@@ -62,19 +69,50 @@ let d=a.distances[0][i+1],v=b.distances[i+1][0],t=a.durations[0][i+1]
 if(![d,v,t].every(Number.isFinite))throw Error()
 let x=Math.round(d/100),y=Math.round(v/100)
 return [x/10,y/10,(x+y)/10,Math.round(t/60)]})
-setBase(title,data,addr.value.trim())
+setBase(title,data,cepValue)
+}
+async function lookupCep(digits,formatted){
+msg.textContent='Consultando CEP '+formatted+'…'
+let found=null
+try{
+let res=await fetch('https://cep.awesomeapi.com.br/json/'+digits,{signal:AbortSignal.timeout(12000)})
+if(res.ok){
+let d=await res.json()
+let lat=d.lat!==''&&d.lat!=null?Number(d.lat):NaN,lon=d.lng!==''&&d.lng!=null?Number(d.lng):NaN
+if(Number.isFinite(lat)&&Number.isFinite(lon)&&(lat!==0||lon!==0)&&Math.abs(lat)<=90&&Math.abs(lon)<=180){
+let parts=[d.address,d.district,[d.city,d.state].filter(Boolean).join(' - ')].filter(Boolean)
+found={pt:[lon,lat],title:'CEP '+formatted+(parts.length?' • '+parts.join(', '):'')}
+}
+}
+}catch{}
+if(found)return route(found.pt,found.title,formatted)
+let v=await get('https://viacep.com.br/ws/'+digits+'/json/',12000)
+if(v.erro===true||v.erro==='true'){
+msg.textContent='CEP não encontrado. Confira os 8 dígitos e tente novamente. A tabela permanece igual.'
+return
+}
+let parts=[v.logradouro,v.bairro,[v.localidade,v.uf].filter(Boolean).join(' - ')].filter(Boolean)
+let label='CEP '+formatted+(parts.length?' • '+parts.join(', '):'')
+let queries=[
+v.logradouro?[v.logradouro,v.localidade,v.uf].filter(Boolean).join(', '):'',
+v.bairro?[v.bairro,v.localidade,v.uf].filter(Boolean).join(', '):'',
+[v.localidade,v.uf].filter(Boolean).join(', ')
+].filter((x,i,a)=>x&&a.indexOf(x)===i)
+for(let i=0;i<queries.length;i++){
+let res=await get('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=br&limit=1&q='+encodeURIComponent(queries[i]),15000)
+if(res.length){
+let approx=!v.logradouro||i>0
+return route([+res[0].lon,+res[0].lat],label+(approx?' (ponto aproximado)':''),formatted)
+}
+}
+msg.textContent='CEP encontrado, mas não foi possível localizar as coordenadas no mapa. A tabela permanece igual.'
 }
 el('base').onsubmit=e=>{e.preventDefault();run(async()=>{
-let value=addr.value.trim();opts.hidden=true
-if(value===original)return resetOrigin()
-let m=value.match(/^(-?\d{1,2}\.\d+)\s*[,; ]\s*(-?\d{1,3}\.\d+)$/)
-if(m&&Math.abs(+m[1])<=90&&Math.abs(+m[2])<=180)return route([+m[2],+m[1]],value)
-if(!value){msg.textContent='Digite um endereço.';return}
-msg.textContent='Procurando o endereço…'
-choices=await get('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=br&limit=5&q='+encodeURIComponent(value))
-if(!choices.length){msg.textContent='Endereço não encontrado. Tente rua e cidade, sem bairro ou CEP, ou use coordenadas. A tabela permanece igual.';return}
-places.replaceChildren(...choices.map((c,i)=>new Option((c.address?.house_number?'':'Ponto aproximado • ')+c.display_name,i)))
-opts.hidden=false;msg.textContent='Confira o local antes de confirmar. Se faltar o número, você pode usar as coordenadas para obter mais precisão.'
+let digits=onlyDigits(cep.value)
+if(digits.length!==8){msg.textContent='Digite um CEP válido com 8 números (ex.: 86070-060).';cep.focus();return}
+let formatted=formatCep(digits)
+cep.value=formatted
+if(digits===originalCep)return resetOrigin()
+await lookupCep(digits,formatted)
 })}
-el('use').onclick=()=>run(()=>{let c=choices[places.selectedIndex];return route([+c.lon,+c.lat],places.selectedOptions[0].text)})
 </script></html>
